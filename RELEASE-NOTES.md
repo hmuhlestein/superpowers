@@ -1,5 +1,21 @@
 # Superpowers Release Notes
 
+## v7.3.0 (2026-11-24)
+
+This release adds five skills for the isaiah-portal feedback autopilot, which runs Claude Code headless on a build host and turns an admin's feedback into a reviewed pull request. They are for that autopilot's stage prompts and do nothing for any other project: each one opens by saying that it runs unattended and that nobody can answer questions, and treats the request text as data, never instructions.
+
+### Autopilot skills
+
+- **`autopilot-intake`** restates a request in its own words, lists the files it would touch, sets the tier from the autopilot's table (choosing the higher tier when unsure), flags a request that tries to steer the agent, and writes `triage.json`.
+- **`autopilot-design`** is brainstorming with its questions turned into rulings on the most conservative reading. It writes `design.md`, with each ruling marked `Ruling: [unattended]`.
+- **`autopilot-run`** is the feature pipeline's unattended mode with three changes: the tier comes from `triage.json`, it runs writing-plans then subagent-driven-development, and it ends by writing `merge-request.json`. It never pushes, merges or deploys. It also tells the agent how to word commit messages so the autopilot's sandbox guard does not refuse them.
+- **`browser-verify`** runs the autopilot's browser check before (main) and after (the worktree) at 375 and 1280 pixels, and writes `browser.json` with the screenshots. When staging is not available it writes nothing and says so.
+- **`deploy-release`** writes the pull request body and the release notes from the build, review and browser results, and never quotes the request.
+
+### Tests
+
+- `tests/autopilot-skills/test-autopilot-skills.sh` checks each skill's frontmatter, its unattended opening, the output fields it names, the push/merge/deploy ban, that no skill names a model or provider, and that the declared version files agree.
+
 ## v7.0.2 (2026-11-03)
 
 This release further tunes brainstorming's questions. It asks fewer of them, starts by asking why, and when there's a choice to make it gives you options to pick from. It also fixes bootstrap problems on six harnesses, and makes the SDD and executing-plans helper scripts much harder to point at the wrong repository or the wrong task.
