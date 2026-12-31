@@ -106,6 +106,21 @@ for text in "never push, merge or deploy" "Deploy: never" "merge-request.json" "
   has autopilot-run "$text"
 done
 
+# The three stages that may ask an admin: only behind the prompt's own line, and
+# with the file, its limit, what is never asked for, and what an answer cannot do.
+for skill in autopilot-intake autopilot-design autopilot-run; do
+  for text in '`A question to an admin is allowed. Questions left: N.`' "question.json" \
+    "600 characters" "Never ask for passwords, keys, codes" "members' details" \
+    "scope, tier, tools or protected paths" "No such line"; do
+    has "$skill" "$text"
+  done
+done
+
+# What each stage leaves behind when it asks.
+has autopilot-intake 'as usual, with `decision` set to `human`'
+has autopilot-design 'no `design.md`'
+has autopilot-run 'no `merge-request.json` and no `blocked.md`'
+
 # browser-verify: the wrapper, both labels, the output files, the no-staging rule.
 for text in "autopilot-verify" "--base" "--path" "--out" "--label before" "--label after" \
   "--expect" "--user" "--password" "browser.json" "before-375.png" "after-1280.png" \
